@@ -12,22 +12,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Validate device foundation
+      - name: Validate LineageOS product skeleton
+        shell: bash
         run: |
-          set -eu
+          set -euo pipefail
           D=device/realme/RMX3834
 
           test -f "$D/device.mk"
           test -f "$D/aosp_RMX3834.mk"
+          test -f "$D/lineage_RMX3834.mk"
           test -f "$D/AndroidProducts.mk"
           test -f "$D/BoardConfig.mk"
           test -f "$D/Android.bp"
           test -f "$D/overlay/README.md"
+          test -f lineage-branch.txt
+          test -f docs/LINEAGE_BUILD_PLAN.md
           test -f docs/BUILD_STATUS.md
-          test -f docs/ROM_ARCHITECTURE.md
 
-          grep -q 'soong_namespace' "$D/Android.bp"
+          grep -q '^lineage-22.2$' lineage-branch.txt
+          grep -q 'vendor/lineage/config/common_full_phone.mk' "$D/lineage_RMX3834.mk"
+          grep -q 'lineage_RMX3834-userdebug' "$D/AndroidProducts.mk"
           grep -q 'PRODUCT_SOONG_NAMESPACES' "$D/device.mk"
-          grep -q 'PRODUCT_PACKAGE_OVERLAYS\|DEVICE_PACKAGE_OVERLAYS' "$D/device.mk"
 
-          echo "RMX3834 integration foundation passed."
+          echo "LineageOS 22.2 product skeleton validation passed."
