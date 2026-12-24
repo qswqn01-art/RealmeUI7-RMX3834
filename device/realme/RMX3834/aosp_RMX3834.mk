@@ -1,5 +1,4 @@
 $(call inherit-product, $(SRC_TARGET_DIR)/product/base.mk)
-
 $(call inherit-product, device/realme/RMX3834/device.mk)
 
 PRODUCT_NAME := aosp_RMX3834

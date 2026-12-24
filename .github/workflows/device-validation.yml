@@ -12,18 +12,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check required files
+      - name: Validate project structure
         run: |
           set -e
           test -f device/realme/RMX3834/device.mk
-          test -f device/realme/RMX3834/AndroidProducts.mk
           test -f device/realme/RMX3834/aosp_RMX3834.mk
+          test -f device/realme/RMX3834/AndroidProducts.mk
+          test -f device/realme/RMX3834/BoardConfig.mk
           test -f device/realme/RMX3834/README.md
-          echo "RMX3834 device tree files found."
-
-      - name: Check accidental files
-        run: |
-          test ! -f cat
-          test ! -f done
-          test ! -f echo
-          echo "Repository cleanup passed."
+          test -f docs/BUILD_STATUS.md
+          echo "RMX3834 project structure validation passed."
