@@ -1,14 +1,22 @@
 # RealmeUI7 RMX3834 Build Status
 
-[x] Repository initialized
-[x] Device directory created
-[x] Basic product configuration
-[x] GitHub Actions validation
+- [x] Git repository initialized
+- [x] Device directory created
+- [x] Basic product configuration
+- [x] Board identification recorded
+- [x] Soong namespace created
+- [x] Overlay structure created
+- [x] GitHub Actions validation
 
-[ ] Verified device tree
-[ ] Vendor blobs
-[ ] Compatible kernel
-[ ] Android source manifest
-[ ] Successful Android compilation
+- [ ] Android 15 source manifest
+- [ ] Verified vendor blobs
+- [ ] Verified kernel source
+- [ ] Device-specific init and fstab
+- [ ] Partition configuration
+- [ ] SystemUI integration
+- [ ] Settings integration
+- [ ] Successful ROM compilation
+- [ ] Hardware testing
 
-A green validation workflow does not mean a ROM was compiled.
+A successful GitHub validation is not an Android ROM build.
+Do not flash experimental images.

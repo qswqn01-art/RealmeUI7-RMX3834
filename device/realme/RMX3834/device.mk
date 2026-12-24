@@ -4,3 +4,9 @@ PRODUCT_BRAND := realme
 PRODUCT_MODEL := Realme Note 50
 PRODUCT_MANUFACTURER := realme
 PRODUCT_CHARACTERISTICS := phone
+
+DEVICE_PACKAGE_OVERLAYS += \
+    device/realme/RMX3834/overlay
+
+PRODUCT_SOONG_NAMESPACES += \
+    device/realme/RMX3834
