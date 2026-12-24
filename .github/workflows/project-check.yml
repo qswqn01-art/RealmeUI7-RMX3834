@@ -1,0 +1,24 @@
+name: RealmeUI7 Project Check
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Check project files
+        run: |
+          test -f README.md
+          test -f device/realme/RMX3834/README.md
+          echo "Project structure: OK"
+          echo "Device: RMX3834"
+          echo "Platform: ums9230_hulk"
+          echo "Android target: 15"
+          echo "Device tree: NOT YET VERIFIED"
+          echo "No flashable firmware generated."
