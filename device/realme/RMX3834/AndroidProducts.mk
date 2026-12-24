@@ -1,2 +1,5 @@
 PRODUCT_MAKEFILES := \
-    $(LOCAL_DIR)/device.mk
+    $(LOCAL_DIR)/aosp_RMX3834.mk
+
+COMMON_LUNCH_CHOICES := \
+    aosp_RMX3834-userdebug
