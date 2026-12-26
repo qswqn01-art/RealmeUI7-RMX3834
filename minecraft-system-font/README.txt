@@ -1,0 +1,1 @@
+Systemless Minecraft font module for supported Magisk and KernelSU environments. Built from the user-supplied Minecraft.ttf font archive.
