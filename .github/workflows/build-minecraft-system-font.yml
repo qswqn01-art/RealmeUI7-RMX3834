@@ -1,0 +1,47 @@
+name: Build Minecraft System Font Module
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'minecraft-system-font/**'
+      - '.github/workflows/build-minecraft-system-font.yml'
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Restore supplied font
+        run: |
+          mkdir -p /tmp/minecraft-font
+          base64 -d lsposed-minecraft-font/font/minecraft.zip.b64 > /tmp/minecraft-font.zip
+          unzip -o /tmp/minecraft-font.zip -d /tmp/minecraft-font
+          test -s /tmp/minecraft-font/Minecraft.ttf
+      - name: Assemble systemless module
+        run: |
+          mkdir -p out/Minecraft-System-Font/system/fonts
+          cp minecraft-system-font/module.prop out/Minecraft-System-Font/module.prop
+          for f in Roboto-Regular.ttf Roboto-Bold.ttf Roboto-Italic.ttf Roboto-BoldItalic.ttf; do
+            cp /tmp/minecraft-font/Minecraft.ttf "out/Minecraft-System-Font/system/fonts/$f"
+          done
+          cat > out/Minecraft-System-Font/README.txt <<'EOF'
+          Minecraft System Font module
+          Install this ZIP from KernelSU or Magisk module manager, then reboot.
+          This is a systemless overlay; it does not write to the read-only system partition.
+          To undo, disable or uninstall this module in the root manager and reboot.
+          Only apps using Android's default Roboto font will be affected. Apps bundling their own fonts may not change.
+          EOF
+          cd out/Minecraft-System-Font
+          zip -r ../Minecraft-System-Font.zip .
+      - name: Upload installable ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Minecraft-System-Font-Module
+          path: out/Minecraft-System-Font.zip
+          if-no-files-found: error
