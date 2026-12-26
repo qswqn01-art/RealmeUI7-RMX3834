@@ -1,0 +1,6 @@
+id=minecraft_system_font
+name=Minecraft System Font
+version=1.0.0
+versionCode=1
+author=qswqn01-art
+description=Systemless Roboto font replacement using the supplied Minecraft TTF. Disable or remove this module to restore the original font.
