@@ -1,14 +1,13 @@
 package com.qswqn.minecraftfont;
 
-import android.app.Application;
+import android.content.Context;
 import android.graphics.Typeface;
 import android.widget.TextView;
 
 import de.robv.android.xposed.IXposedHookLoadPackage;
 import de.robv.android.xposed.XposedBridge;
 import de.robv.android.xposed.XposedHelpers;
-import de.robv.android.xposed.AndroidAppHelper;
-import de.robv.android.xposed.XModuleResources;
+import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
 
 public final class FontHook implements IXposedHookLoadPackage {
@@ -20,21 +19,25 @@ public final class FontHook implements IXposedHookLoadPackage {
         if (MODULE_PACKAGE.equals(lp.packageName)) return;
         try {
             XposedHelpers.findAndHookMethod(TextView.class, "setTypeface",
-                Typeface.class, new de.robv.android.xposed.XC_MethodHook() {
+                Typeface.class, new XC_MethodHook() {
                     @Override protected void beforeHookedMethod(MethodHookParam param) {
-                        Typeface custom = loadFont();
-                        if (custom != null && param.args[0] != null) {
+                        TextView view = (TextView) param.thisObject;
+                        Typeface custom = loadFont(view);
+                        Object original = param.args[0];
+                        if (custom != null && original instanceof Typeface) {
                             param.args[0] = Typeface.create(custom,
-                                ((Typeface)param.args[0]).getStyle());
+                                ((Typeface) original).getStyle());
                         }
                     }
                 });
             XposedHelpers.findAndHookMethod(TextView.class, "setTypeface",
-                Typeface.class, int.class, new de.robv.android.xposed.XC_MethodHook() {
+                Typeface.class, int.class, new XC_MethodHook() {
                     @Override protected void beforeHookedMethod(MethodHookParam param) {
-                        Typeface custom = loadFont();
-                        if (custom != null) param.args[0] = Typeface.create(custom,
-                            (Integer)param.args[1]);
+                        TextView view = (TextView) param.thisObject;
+                        Typeface custom = loadFont(view);
+                        if (custom != null) {
+                            param.args[0] = Typeface.create(custom, (Integer) param.args[1]);
+                        }
                     }
                 });
         } catch (Throwable t) {
@@ -42,18 +45,14 @@ public final class FontHook implements IXposedHookLoadPackage {
         }
     }
 
-    private static Typeface loadFont() {
+    private static Typeface loadFont(TextView view) {
         if (minecraft != null) return minecraft;
         synchronized (FontHook.class) {
             if (minecraft != null) return minecraft;
             try {
-                Application app = AndroidAppHelper.currentApplication();
-                if (app == null) return null;
-                String apk = app.getPackageManager()
-                    .getApplicationInfo(MODULE_PACKAGE, 0).sourceDir;
-                minecraft = Typeface.createFromAsset(
-                    XModuleResources.createInstance(apk, null).getAssets(),
-                    "Minecraft.ttf");
+                Context moduleContext = view.getContext().createPackageContext(
+                    MODULE_PACKAGE, Context.CONTEXT_IGNORE_SECURITY);
+                minecraft = Typeface.createFromAsset(moduleContext.getAssets(), "Minecraft.ttf");
             } catch (Throwable t) {
                 XposedBridge.log("MinecraftFont: cannot load bundled font: " + t);
             }
