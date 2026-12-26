@@ -23,13 +23,14 @@ public final class FontHook implements IXposedHookLoadPackage {
                     @Override protected void beforeHookedMethod(MethodHookParam param) {
                         TextView view = (TextView) param.thisObject;
                         Typeface custom = loadFont(view);
-                        Object original = param.args[0];
-                        if (custom != null && original instanceof Typeface) {
-                            param.args[0] = Typeface.create(custom,
-                                ((Typeface) original).getStyle());
+                        if (custom != null) {
+                            Typeface original = (Typeface) param.args[0];
+                            int style = original != null ? original.getStyle() : Typeface.NORMAL;
+                            param.args[0] = Typeface.create(custom, style);
                         }
                     }
                 });
+
             XposedHelpers.findAndHookMethod(TextView.class, "setTypeface",
                 Typeface.class, int.class, new XC_MethodHook() {
                     @Override protected void beforeHookedMethod(MethodHookParam param) {
@@ -40,6 +41,7 @@ public final class FontHook implements IXposedHookLoadPackage {
                         }
                     }
                 });
+            XposedBridge.log("MinecraftFont: hooks installed in " + lp.packageName);
         } catch (Throwable t) {
             XposedBridge.log("MinecraftFont: hook failed in " + lp.packageName + ": " + t);
         }
@@ -53,6 +55,7 @@ public final class FontHook implements IXposedHookLoadPackage {
                 Context moduleContext = view.getContext().createPackageContext(
                     MODULE_PACKAGE, Context.CONTEXT_IGNORE_SECURITY);
                 minecraft = Typeface.createFromAsset(moduleContext.getAssets(), "Minecraft.ttf");
+                XposedBridge.log("MinecraftFont: Minecraft.ttf loaded successfully");
             } catch (Throwable t) {
                 XposedBridge.log("MinecraftFont: cannot load bundled font: " + t);
             }
